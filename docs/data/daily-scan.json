@@ -1,0 +1,12 @@
+{
+  "status": "error",
+  "generatedAt": "2026-12-16T17:28:43.979Z",
+  "tehranTime": "2026-12-16 20:58",
+  "source": "TSETMC public API",
+  "error": "fetch failed",
+  "marketRows": 0,
+  "matchedRows": 0,
+  "legalNetPositive": 0,
+  "retailNetPositive": 0,
+  "candidates": []
+}\n
