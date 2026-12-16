@@ -24,24 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Scan market with BRSApi and TSETMC fallback
+      - uses: actions/checkout@v4
+      - name: Fetch live TSETMC mirror and rank traded shares
         id: scan
         continue-on-error: true
-        env:
-          BRS_API_KEY: ${{ secrets.BRS_API_KEY }}
         run: node scripts/daily-scan.js
-      - name: Publish latest report, including failure status
+      - name: Publish latest report or explicit failure
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/daily-scan.json
-          git diff --cached --quiet || git commit -m "Publish latest smart money scan status"
+          git diff --cached --quiet || git commit -m "Publish latest TSETMC smart money scan"
           git push
-      - name: Fail visibly when no source returned valid data
+      - name: Mark missing market data as failure
         if: steps.scan.outcome == 'failure'
-        run: |
-          echo "No live source returned valid stock and investor-flow data. See docs/data/daily-scan.json."
-          exit 1
+        run: exit 1
