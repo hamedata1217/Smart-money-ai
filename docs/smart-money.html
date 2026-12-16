@@ -5,6 +5,7 @@
 <section class="panel hero"><div class="muted">SMART MONEY RADAR · TSETMC</div><h1>ردیابی ورود پول حقوقی و حقیقی</h1><div class="muted">غربال همه نمادهای قابل معامله بر اساس خرید خالص حقوقی، ورود پول حقیقی، قدرت خریدار و حجم معاملات.</div></section>
 <div class="notice">این صفحه فقط داده‌های عمومی تابلوی TSETMC را می‌خواند و سفارش ثبت نمی‌کند. «حقوقی خریدار» به‌تنهایی تضمین رشد نیست؛ گاهی حقوقی فروشنده طرف معامله خریدار حقیقی است. امتیازها غربال اولیه‌اند، نه سیگنال قطعی. خارج از ساعت بازار ممکن است داده مربوط به آخرین جلسه باشد.</div>
 <section class="grid"><div class="metric"><small>تعداد نمادهای بررسی‌شده</small><strong id="n">—</strong></div><div class="metric"><small>نمادهای با خرید خالص حقوقی</small><strong id="legal">—</strong></div><div class="metric"><small>نمادهای با ورود پول حقیقی</small><strong id="retail">—</strong></div><div class="metric"><small>زمان دریافت</small><strong id="time">—</strong></div></section>
+<section class="panel"><h2>گزارش خودکار روزانه · ساعت ۸ تهران</h2><div class="muted" id="dailyState">برنامه در حال بررسی زمان‌بندی روزانه است…</div><div class="notice">با باز بودن این صفحه، از ساعت ۸ صبح به وقت تهران غربال بازار به‌طور خودکار اجرا می‌شود. اگر برنامه بسته باشد، مرورگر آیفون اجازه اجرای تضمینی در پس‌زمینه را نمی‌دهد؛ با باز کردن برنامه پس از ساعت ۸، بررسی همان روز انجام می‌شود.</div></section>
 <section class="panel"><h2>غربال بازار</h2><button id="scan">بررسی همه نمادها از TSETMC</button><div id="status" class="empty">برای شروع، دکمه بررسی همه نمادها را بزن.</div></section>
 <section class="panel"><h2>بهترین گزینه‌های قابل بررسی</h2><div class="muted">رتبه‌بندی بر اساس امتیاز ترکیبی؛ قیمت‌ها به ریال‌اند.</div><div id="results" class="empty">هنوز داده‌ای دریافت نشده است.</div></section>
 <section class="panel"><h2>روش امتیازدهی</h2><div class="muted" style="line-height:2.2">۱) خالص خرید حقوقی مثبت و معنادار · ۲) خالص خرید حقیقی مثبت · ۳) میانگین خرید هر کد حقیقی بیشتر از فروشنده · ۴) حجم و ارزش معاملات مناسب. برای ورود، علاوه بر امتیاز باید روند قیمت و مقاومت/حمایت همان نماد نیز بررسی شود.</div></section>
@@ -32,4 +33,9 @@ $('scan').onclick=async()=>{const btn=$('scan');btn.disabled=true;$('status').te
  }catch(e){$('status').innerHTML='<span class="red">دریافت یا تطبیق داده ناموفق بود</span><br>'+String(e.message)+'<br>از نمایش رتبه‌بندی ساختگی خودداری شد. اگر خطای دسترسی/CORS بود، باید دریافت داده از مسیر سروری انجام شود.';$('results').textContent='بدون داده معتبر، نمادی برای ورود معرفی نمی‌شود.'}
  finally{btn.disabled=false}
 };
+
+// اجرای غربال روزانه در ساعت ۸ تهران؛ در PWA استاتیک فقط هنگام باز بودن صفحه ممکن است.
+function tehranClock(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);return o}
+function dailyCheck(){const t=tehranClock(),day=t.year+'-'+t.month+'-'+t.day,done=localStorage.getItem('smai-auto-scan-day');$('dailyState').textContent='امروز '+day+' · ساعت تهران '+t.hour+':'+t.minute+' · '+(done===day?'گزارش امروز اجرا شده است.':'منتظر ساعت ۸ یا باز شدن برنامه پس از آن.');if(t.hour>='08'&&done!==day){localStorage.setItem('smai-auto-scan-day',day);$('dailyState').textContent='گزارش روزانه در حال اجراست…';$('scan').click();}}
+dailyCheck();setInterval(dailyCheck,30000);
 </script></body></html>
