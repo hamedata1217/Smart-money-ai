@@ -34,8 +34,24 @@ $('scan').onclick=async()=>{const btn=$('scan');btn.disabled=true;$('status').te
  finally{btn.disabled=false}
 };
 
-// اجرای غربال روزانه در ساعت ۸ تهران؛ در PWA استاتیک فقط هنگام باز بودن صفحه ممکن است.
-function tehranClock(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);return o}
-function dailyCheck(){const t=tehranClock(),day=t.year+'-'+t.month+'-'+t.day,done=localStorage.getItem('smai-auto-scan-day');$('dailyState').textContent='امروز '+day+' · ساعت تهران '+t.hour+':'+t.minute+' · '+(done===day?'گزارش امروز اجرا شده است.':'منتظر ساعت ۸ یا باز شدن برنامه پس از آن.');if(t.hour>='08'&&done!==day){localStorage.setItem('smai-auto-scan-day',day);$('dailyState').textContent='گزارش روزانه در حال اجراست…';$('scan').click();}}
-dailyCheck();setInterval(dailyCheck,30000);
+// گزارش سروری هر روز ساعت ۸ تهران؛ حتی وقتی آیفون و صفحه بسته‌اند.
+function fmt(n){return Number(n||0).toLocaleString('fa-IR')}
+async function loadDailyReport(){
+ const box=$('dailyReport');
+ try{
+  const r=await fetch('./data/daily-scan.json?ts='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('گزارش روزانه هنوز منتشر نشده است.');
+  const d=await r.json();
+  if(d.status!=='ok'||!Array.isArray(d.candidates))throw Error('ساختار گزارش معتبر نیست.');
+  const when=d.tehranTime||new Date(d.generatedAt).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});
+  $('dailyState').innerHTML='<span class="green">گزارش سروری دریافت شد</span> · '+when+' تهران';
+  if(!d.candidates.length){box.textContent='در غربال امروز نمادی با امتیاز کافی پیدا نشد؛ فعلاً گزینه‌ای برای ورود معرفی نمی‌شود.';return;}
+  box.className='tablewrap';
+  box.innerHTML='<table><thead><tr><th>رتبه</th><th>نماد</th><th>قیمت</th><th>خالص حقیقی</th><th>خالص حقوقی</th><th>قدرت حقیقی</th><th>تغییر٪</th><th>امتیاز</th></tr></thead><tbody>'+
+   d.candidates.map((x,i)=>'<tr><td>'+fmt(i+1)+'</td><td><b>'+x.symbol+'</b></td><td>'+fmt(x.last)+'</td><td class="'+(x.retailNet>0?'green':'red')+'">'+fmt(x.retailNet)+'</td><td class="'+(x.legalNet>0?'green':'red')+'">'+fmt(x.legalNet)+'</td><td>'+Number(x.power||0).toFixed(2)+'</td><td>'+Number(x.changePct||0).toFixed(2)+'٪</td><td>'+fmt(x.score)+'/9</td></tr>').join('')+
+   '</tbody></table><div class="notice">این‌ها گزینه‌های غربال‌شده‌اند، نه دستور خرید. پیش از ورود، نمودار، صف، نقدشوندگی، حمایت و مقاومت بررسی شود.</div>';
+ }catch(e){$('dailyState').innerHTML='<span class="red">گزارش سروری در دسترس نیست</span> · '+String(e.message);box.textContent='به محض موفقیت اجرای خودکار سرور، گزارش اینجا نمایش داده می‌شود. برای بررسی فوری از دکمه «بررسی همه نمادها از TSETMC» استفاده کن.';}
+}
+loadDailyReport();
+
 </script></body></html>
