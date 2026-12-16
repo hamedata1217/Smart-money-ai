@@ -1,12 +1,13 @@
 {
   "status": "error",
-  "generatedAt": "2026-12-16T18:07:05.738Z",
-  "tehranTime": "2026-12-16 21:36",
+  "generatedAt": "2026-12-16T18:11:35.183Z",
+  "tehranTime": "2026-12-16 21:40",
   "source": "TSETMC public API",
-  "error": "TSETMC unreachable after 3 attempts: UND_ERR_CONNECT_TIMEOUT",
+  "error": "TSETMC connection failed after 4 attempts: UND_ERR_CONNECT_TIMEOUT",
   "marketRows": 0,
+  "clientRows": 0,
   "matchedRows": 0,
-  "legalNetPositive": 0,
   "retailNetPositive": 0,
+  "legalNetPositive": 0,
   "candidates": []
 }
