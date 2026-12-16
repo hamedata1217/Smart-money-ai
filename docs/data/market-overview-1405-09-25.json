@@ -1,88 +1,134 @@
 {
   "date": "۱۴۰۵/۰۹/۲۵",
-  "timestamp": "۱۲:۳۴ تهران",
-  "status": "پایان معاملات",
-  "source": "چشم بورس، گزارش روز ۲۵ آذر",
-  "index": {
-    "all": 10378546,
-    "allPct": 1.83,
-    "equal": 3239564,
-    "equalPct": 2,
+  "updatedAt": "۱۲:۰۰ تا ۱۲:۳۴ تهران",
+  "marketStatus": "بسته",
+  "indices": {
+    "tedpix": 10378546,
+    "tedpixPct": 1.83,
+    "equalWeight": 3239564,
+    "equalWeightPct": 2,
     "farabourse": 96389,
     "faraboursePct": 1.66
   },
   "market": {
-    "valueHemat": 50.4,
-    "avg30Hemat": 38.9,
-    "turnoverVsAverage": 1.29,
-    "retailNetHemat": 5.3,
-    "positive": 655,
-    "negative": 92,
-    "unchanged": 7,
+    "retailNetInflowHematMin": 5.2,
+    "retailNetInflowHematMax": 5.3,
+    "turnoverHemat": 50.4,
+    "positiveMin": 655,
+    "positiveMax": 660,
+    "negativeMin": 92,
+    "negativeMax": 93,
     "buyQueues": 480,
     "sellQueues": 24
   },
-  "indexImpact": [
+  "candidates": [
     {
-      "symbol": "فملی",
-      "points": 32638,
-      "pct": 2.35
-    },
-    {
-      "symbol": "فارس",
-      "points": 9444,
-      "pct": 1.28
-    },
-    {
-      "symbol": "تابان",
-      "points": 7933,
-      "pct": 2.62
-    },
-    {
-      "symbol": "وغدیر",
-      "points": 6750,
-      "pct": 2.83
+      "symbol": "خساپا",
+      "sector": "خودرو",
+      "flowBillionToman": 877.4,
+      "power": 1.8,
+      "changePct": 2.94,
+      "tag": "ورود پول + قدرت خریدار مناسب"
     },
     {
       "symbol": "پارسان",
-      "points": 6300,
-      "pct": 2.99
+      "sector": "شیمیایی",
+      "flowBillionToman": 488.8,
+      "power": 2.59,
+      "changePct": 2.99,
+      "tag": "قدرت خریدار بالا؛ نزدیک سقف روز"
+    },
+    {
+      "symbol": "ومعادن",
+      "sector": "معدنی",
+      "flowBillionToman": 175.1,
+      "power": 3.03,
+      "changePct": 2.97,
+      "tag": "قدرت خریدار بالا؛ نیازمند تأیید حجم"
+    },
+    {
+      "symbol": "تاپیکو",
+      "sector": "شیمیایی",
+      "flowBillionToman": 685.6,
+      "power": 1.36,
+      "changePct": 2.96,
+      "tag": "ورود پول قوی؛ قدرت متوسط"
+    },
+    {
+      "symbol": "وبصادر",
+      "sector": "بانکی",
+      "flowBillionToman": 125.4,
+      "power": 1.72,
+      "changePct": 2.71,
+      "tag": "ورود پول و قدرت خریدار مثبت"
+    },
+    {
+      "symbol": "کچاد",
+      "sector": "معدنی",
+      "flowBillionToman": 77.4,
+      "power": 1.94,
+      "changePct": 2.61,
+      "tag": "قدرت خریدار مناسب؛ ورود پول کمتر"
+    }
+  ],
+  "caution": [
+    {
+      "symbol": "میدکو",
+      "flowBillionToman": 555.7,
+      "power": 0.54,
+      "reason": "با وجود ورود پول بالا، قدرت خریدار زیر ۱ است؛ احتمالاً فروشنده‌های حقیقی بزرگ‌تر بوده‌اند."
+    },
+    {
+      "symbol": "شسپا",
+      "flowBillionToman": 373.5,
+      "power": 0.41,
+      "reason": "ورود پول تخمینی همراه با افت قیمت و قدرت خریدار پایین؛ فعلاً گزینه پرریسک."
+    },
+    {
+      "symbol": "فملی",
+      "flowBillionToman": 160.9,
+      "power": 0.91,
+      "reason": "قدرت خریدار زیر ۱؛ ورود پول به‌تنهایی تأیید خرید نیست."
     }
   ],
   "sectors": [
     {
+      "name": "استخراج کانه‌های فلزی",
+      "pct": 2.75
+    },
+    {
       "name": "خودرو و قطعات",
-      "pct": 2.58,
-      "flowHemat": 1.4
+      "pct": 2.13
     },
     {
       "name": "محصولات شیمیایی",
-      "pct": 1.92,
-      "flowHemat": 1.3
+      "pct": 1.82
     },
     {
       "name": "فلزات اساسی",
-      "pct": 2.03,
-      "flowHemat": 0.926
-    },
-    {
-      "name": "فرآورده‌های نفتی",
-      "pct": 0.04,
-      "flowHemat": 0.347
+      "pct": 1.46
     },
     {
       "name": "بانک‌ها",
-      "pct": 1.03,
-      "flowHemat": -0.252
+      "pct": 1.97
     }
   ],
-  "warnings": [
-    "این آمار عکس بازار در ساعت ۱۲:۳۴ است؛ داده زنده لحظه‌ای نیست.",
-    "گزارش منابع عمومی درباره خالص پول حقیقی پس از پایان بازار اختلاف دارد؛ بنابراین رقم ورود پول به‌عنوان قطعی یا مبنای سیگنال فردا استفاده نشود.",
-    "فملی، فارس و تابان بیشترین اثر مثبت بر شاخص را داشته‌اند؛ این به‌معنی بیشترین ورود پول حقیقی به آن‌ها نیست."
+  "sources": [
+    {
+      "name": "چشم بورس",
+      "url": "https://bourseeye.com/stocks",
+      "detail": "شاخص‌ها، پهنای بازار، ارزش معاملات، ورود پول و صف‌ها"
+    },
+    {
+      "name": "آمارک",
+      "url": "https://ecoamarak.ir/money-flow",
+      "detail": "جریان پول و قدرت خریدار هر نماد؛ ارقام تخمینی"
+    },
+    {
+      "name": "قیمت‌بان",
+      "url": "https://gheymatban.trade/stocks?lang=en",
+      "detail": "ورود/خروج پول نمادها و پهنای بازار"
+    }
   ],
-  "sourceUrls": [
-    "https://bourseeye.com/stocks",
-    "https://tindex.app/stocks/?dir=desc&page=25&sort=last_price"
-  ]
+  "disclaimer": "جریان پول هر نماد در این گزارش برآوردی است و منابع عمومی اختلاف دارند. این فهرست رتبه‌بندی برای بررسی بیشتر است، نه سیگنال قطعی خرید. خساپا، پارسان، ومعادن، تاپیکو، وبصادر و کچاد فقط در صورت تأیید قیمت، حجم، صف و تداوم ورود پول در روز بعد قابل بررسی‌اند. میدکو و شسپا با وجود ورود پول، قدرت خریدار ضعیفی داشته‌اند."
 }
