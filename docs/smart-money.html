@@ -169,7 +169,7 @@ async function loadDailyReport(){
   box.className='tablewrap';
   box.innerHTML=table;
   const shortlist=$('results'); if(shortlist){shortlist.className='tablewrap';shortlist.innerHTML=table;}
- }catch(e){$('dailyState').innerHTML='<span class="red">گزارش سروری در دسترس نیست</span> · '+safeText(e.message);const freshness=$('marketFreshness');if(freshness)freshness.textContent='اطلاعات زنده فعلاً در دسترس نیست؛ هیچ گزارش قبلی نمایش داده نمی‌شود.';['dailyMatched','dailyRetail','dailyLegal','dailyTime'].forEach(id=>{if($(id))$(id).textContent='—'});box.textContent='به محض موفقیت اجرای خودکار سرور، گزارش اینجا نمایش داده می‌شود. برای بررسی فوری از دکمه «بررسی همه نمادها از TSETMC» استفاده کن.';}
+ }catch(e){$('dailyState').innerHTML='<span class="red">گزارش سروری در دسترس نیست</span> · '+safeText(e.message);const freshness=$('marketFreshness');if(freshness)freshness.textContent='اطلاعات زنده فعلاً در دسترس نیست؛ هیچ گزارش قبلی نمایش داده نمی‌شود.';['dailyMatched','dailyRetail','dailyLegal','dailyTime'].forEach(id=>{if($(id))$(id).textContent='—'});if(!box.querySelector('table'))box.textContent='گزارش ذخیره‌شده‌ای برای نمایش در دسترس نیست؛ اتصال گزارش سرور را بررسی کن.';}
 }
 loadDailyReport();
 
