@@ -72,19 +72,20 @@ async function main() {
     const yesterday = number(quote, 'priceYesterday', 'py');
     const baseVolume = number(quote, 'baseVol', 'baseVolume');
 
-    const retailBuyValue = number(flow, 'buy_I_Value');
-    const retailSellValue = number(flow, 'sell_I_Value');
-    const legalBuyValue = number(flow, 'buy_N_Value');
-    const legalSellValue = number(flow, 'sell_N_Value');
-    const retailBuyVolume = number(flow, 'buy_I_Volume');
-    const retailSellVolume = number(flow, 'sell_I_Volume');
-    const retailBuyCount = number(flow, 'buy_I_Count', 'buy_CountI', 'buyCountI');
-    const retailSellCount = number(flow, 'sell_I_Count', 'sell_CountI', 'sellCountI');
+    const retailBuyVolume = number(flow, 'buy_I_Volume', 'buyIVolume');
+    const retailSellVolume = number(flow, 'sell_I_Volume', 'sellIVolume');
+    const legalBuyVolume = number(flow, 'buy_N_Volume', 'buyNVolume');
+    const legalSellVolume = number(flow, 'sell_N_Volume', 'sellNVolume');
+    const retailBuyCount = number(flow, 'buy_CountI', 'buyCountI', 'buy_I_Count');
+    const retailSellCount = number(flow, 'sell_CountI', 'sellCountI', 'sell_I_Count');
 
     if (!symbol || last <= 0 || volume <= 0) continue;
+    if (!(retailBuyVolume || retailSellVolume || legalBuyVolume || legalSellVolume)) continue;
 
-    const retailNet = retailBuyValue - retailSellValue;
-    const legalNet = legalBuyValue - legalSellValue;
+    // TSETMC ClientTypeAll provides investor volumes, not reliable cash-value fields.
+    // Approximate net cash flow with last traded price and label it as estimated.
+    const retailNet = (retailBuyVolume - retailSellVolume) * last;
+    const legalNet = (legalBuyVolume - legalSellVolume) * last;
     const avgRetailBuy = retailBuyCount > 0 ? retailBuyVolume / retailBuyCount : 0;
     const avgRetailSell = retailSellCount > 0 ? retailSellVolume / retailSellCount : 0;
     const power = avgRetailSell > 0 ? avgRetailBuy / avgRetailSell : 0;
@@ -104,7 +105,7 @@ async function main() {
     ranked.push({
       symbol, last, volume, value, retailNet, legalNet, power: Number(power.toFixed(2)),
       changePct: Number(changePct.toFixed(2)), volumeRatio: Number(volumeRatio.toFixed(2)),
-      score, flowUnit: 'rial', flowMethod: 'TSETMC buy/sell value fields'
+      score, flowUnit: 'rial', flowMethod: 'estimated net investor volume × last price'
     });
   }
 
@@ -118,6 +119,7 @@ async function main() {
     tehranTime,
     source: 'TSETMC public API',
     flowUnit: 'rial',
+    flowMethod: 'estimated net investor volume × last price',
     marketRows: marketRows.length,
     clientRows: clientRows.length,
     matchedRows: ranked.length,
