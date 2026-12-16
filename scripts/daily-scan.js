@@ -57,4 +57,5 @@ const tehran=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran',year:'numer
   fs.mkdirSync('docs/data',{recursive:true});
   const failure={status:'error',generatedAt:new Date().toISOString(),tehranTime:tehran,source:'TSETMC public API',error:String(e?.message||e),marketRows:0,matchedRows:0,legalNetPositive:0,retailNetPositive:0,candidates:[]};
   fs.writeFileSync('docs/data/daily-scan.json',JSON.stringify(failure,null,2)+'\\n');
+  process.exitCode = 1;
 });
