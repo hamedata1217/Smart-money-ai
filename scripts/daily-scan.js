@@ -106,7 +106,7 @@ async function main() {
   }
   if (ranked.length < 100) throw new Error('Only ' + ranked.length + ' usable share rows found; refusing to publish incomplete scan.');
   ranked.sort((a, b) => b.score - a.score || b.retailNet - a.retailNet || b.value - a.value);
-  const candidates = ranked.filter(x => x.score >= 5 && !x.sellQueue).slice(0, 25);
+  const candidates = ranked.filter(x => x.score >= 5 && !x.sellQueue && !x.buyQueue && x.power > 0 && x.power <= 10).slice(0, 20);
   const report = {
     status: 'ok',
     generatedAt: meta.fetched_at_utc,
