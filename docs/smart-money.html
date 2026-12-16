@@ -35,10 +35,13 @@ $('analyze').onclick=async()=>{
   if(!choices.length)throw Error('نماد در فهرست TSETMC پیدا نشد؛ نام کوتاه نماد را دقیق وارد کن.');
   const instrument=choices[0], ins=String(instrument.insCode||'');
   if(!/^\d+$/.test(ins))throw Error('شناسه معتبر برای این نماد از سرویس دریافت نشد.');
+  const tehranParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const part=k=>tehranParts.find(p=>p.type===k)?.value||'';
+  const today=part('year')+part('month')+part('day');
   const [quoteRes,histRes,flowRes]=await Promise.all([
    get('/ClosingPrice/GetClosingPriceInfo/'+ins),
    get('/ClosingPrice/GetClosingPriceDailyList/'+ins+'/10'),
-   get('/ClientType/GetClientType/'+ins+'/1/0').catch(()=>null)
+   get('/ClientType/GetClientTypeHistory/'+ins+'/'+today).catch(()=>null)
   ]);
   const quote=quoteRes.closingPriceInfo||quoteRes;
   const history=arr(histRes,'closingPriceDaily').filter(x=>val(x,'pClosing','pc','close')>0);
