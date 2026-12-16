@@ -7,8 +7,9 @@ on:
       - 'scripts/daily-scan.js'
       - '.github/workflows/daily-market-scan.yml'
   schedule:
-    - cron: '0 4 * * 0-4'
-    - cron: '0 5 * * 0-4'
+    - cron: '15 5 * * 6,0-3'
+    - cron: '15 7 * * 6,0-3'
+    - cron: '45 9 * * 6,0-3'
   workflow_dispatch:
 
 permissions:
@@ -25,13 +26,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Run TSETMC market scan
+      - name: Scan market with BRSApi and TSETMC fallback
+        id: scan
+        continue-on-error: true
+        env:
+          BRS_API_KEY: ${{ secrets.BRS_API_KEY }}
         run: node scripts/daily-scan.js
-      - name: Publish report status
+      - name: Publish latest report, including failure status
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/daily-scan.json
-          git diff --cached --quiet || git commit -m "Publish daily smart money scan status"
+          git diff --cached --quiet || git commit -m "Publish latest smart money scan status"
           git push
+      - name: Fail visibly when no source returned valid data
+        if: steps.scan.outcome == 'failure'
+        run: |
+          echo "No live source returned valid stock and investor-flow data. See docs/data/daily-scan.json."
+          exit 1
