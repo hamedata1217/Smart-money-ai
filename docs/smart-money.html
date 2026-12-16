@@ -5,7 +5,8 @@
 <section class="panel hero"><div class="muted">SMART MONEY RADAR · TSETMC</div><h1>ردیابی ورود پول حقوقی و حقیقی</h1><div class="muted">غربال همه نمادهای قابل معامله بر اساس خرید خالص حقوقی، ورود پول حقیقی، قدرت خریدار و حجم معاملات.</div></section>
 <div class="notice">این صفحه فقط داده‌های عمومی تابلوی TSETMC را می‌خواند و سفارش ثبت نمی‌کند. «حقوقی خریدار» به‌تنهایی تضمین رشد نیست؛ گاهی حقوقی فروشنده طرف معامله خریدار حقیقی است. امتیازها غربال اولیه‌اند، نه سیگنال قطعی. خارج از ساعت بازار ممکن است داده مربوط به آخرین جلسه باشد.</div>
 <section class="grid"><div class="metric"><small>تعداد نمادهای بررسی‌شده</small><strong id="n">—</strong></div><div class="metric"><small>نمادهای با خرید خالص حقوقی</small><strong id="legal">—</strong></div><div class="metric"><small>نمادهای با ورود پول حقیقی</small><strong id="retail">—</strong></div><div class="metric"><small>زمان دریافت</small><strong id="time">—</strong></div></section>
-<section class="panel"><h2>گزارش خودکار روزانه · ساعت ۸ تهران</h2><div class="muted" id="dailyState">برنامه در حال بررسی زمان‌بندی روزانه است…</div><div class="notice">با باز بودن این صفحه، از ساعت ۸ صبح به وقت تهران غربال بازار به‌طور خودکار اجرا می‌شود. اگر برنامه بسته باشد، مرورگر آیفون اجازه اجرای تضمینی در پس‌زمینه را نمی‌دهد؛ با باز کردن برنامه پس از ساعت ۸، بررسی همان روز انجام می‌شود.</div></section>
+<section class="panel"><h2>تحلیل اختصاصی نماد</h2><div class="muted">نماد را با نام کوتاه وارد کن؛ مثل فولاد، فملی، شپنا یا خودرو.</div><input id="symbolInput" autocomplete="off" placeholder="نام نماد، مثلاً فولاد" style="width:100%;margin-top:10px;padding:14px;border-radius:10px;border:1px solid #625334;background:#101516;color:#fff;font-size:16px"><button id="analyze">تحلیل این نماد</button><div id="analysisStatus" class="empty">هنوز نمادی جست‌وجو نشده است.</div><div id="analysisResult"></div></section>
+<section class="panel"><h2>گزارش خودکار روزانه · ساعت ۸ تهران</h2><div class="muted" id="dailyState">برنامه در حال بررسی زمان‌بندی روزانه است…</div><div id="dailyReport" class="empty">گزارش روزانه هنوز دریافت نشده است.</div><div class="notice">با باز بودن این صفحه، از ساعت ۸ صبح به وقت تهران غربال بازار به‌طور خودکار اجرا می‌شود. اگر برنامه بسته باشد، مرورگر آیفون اجازه اجرای تضمینی در پس‌زمینه را نمی‌دهد؛ با باز کردن برنامه پس از ساعت ۸، بررسی همان روز انجام می‌شود.</div></section>
 <section class="panel"><h2>غربال بازار</h2><button id="scan">بررسی همه نمادها از TSETMC</button><div id="status" class="empty">برای شروع، دکمه بررسی همه نمادها را بزن.</div></section>
 <section class="panel"><h2>بهترین گزینه‌های قابل بررسی</h2><div class="muted">رتبه‌بندی بر اساس امتیاز ترکیبی؛ قیمت‌ها به ریال‌اند.</div><div id="results" class="empty">هنوز داده‌ای دریافت نشده است.</div></section>
 <section class="panel"><h2>روش امتیازدهی</h2><div class="muted" style="line-height:2.2">۱) خالص خرید حقوقی مثبت و معنادار · ۲) خالص خرید حقیقی مثبت · ۳) میانگین خرید هر کد حقیقی بیشتر از فروشنده · ۴) حجم و ارزش معاملات مناسب. برای ورود، علاوه بر امتیاز باید روند قیمت و مقاومت/حمایت همان نماد نیز بررسی شود.</div></section>
@@ -18,6 +19,47 @@ const key=o=>String(o.insCode??o.inscode??o.ins_code??o.insCodeValue??'');
 const money=(n)=>Math.round(n).toLocaleString('fa-IR');
 async function get(path){const r=await fetch(base+path,{cache:'no-store'});if(!r.ok)throw Error('خطای سرویس '+r.status);const j=await r.json();if(!j||typeof j!=='object')throw Error('پاسخ نامعتبر از تابلو');return j}
 function val(o,...ks){for(const k of ks)if(o&&o[k]!=null&&o[k]!=='')return Number(o[k])||0;return 0}
+
+function normSymbol(s){return String(s||'').trim().replace(/\s+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').toUpperCase()}
+function hasField(o,keys){return keys.some(k=>o&&Object.prototype.hasOwnProperty.call(o,k)&&o[k]!=null&&o[k]!=='')}
+function safeText(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+$('analyze').onclick=async()=>{
+ const btn=$('analyze'), wanted=normSymbol($('symbolInput').value);
+ if(!wanted){$('analysisStatus').textContent='ابتدا نام نماد را وارد کن.';return}
+ btn.disabled=true;$('analysisStatus').textContent='در حال دریافت اطلاعات تابلو و جریان حقیقی/حقوقی…';$('analysisResult').innerHTML='';
+ try{
+  const qs='?market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9&showTraded=true&withBestLimits=false&hEven=0&RefID=0';
+  const [mw,ct]=await Promise.all([get('/ClosingPrice/GetMarketWatch'+qs),get('/ClientType/GetClientTypeAll')]);
+  const rows=arr(mw,'marketwatch'),flows=arr(ct,'clientTypeAllDto');
+  const row=rows.find(x=>[x.lVal18AFC,x.l18,x.symbol,x.instrumentName,x.lVal30].some(v=>normSymbol(v)===wanted));
+  if(!row)throw Error('این نماد در فهرست دریافتی پیدا نشد. املای نماد را بررسی کن یا بازار هنوز باز نشده است.');
+  const f=flows.find(x=>key(x)===key(row));
+  const symbol=row.lVal18AFC||row.l18||row.symbol||row.instrumentName||wanted;
+  const last=val(row,'pDrCotVal','pl','last'),close=val(row,'pClosing','pc','close'),yesterday=val(row,'priceYesterday','py');
+  const volume=val(row,'qTotTran5J','tvol','volume'),value=val(row,'qTotCap','tval','value');
+  if(!last&&!close)throw Error('نماد پیدا شد اما قیمت معتبر از تابلو دریافت نشد.');
+  const change=yesterday>0?(last/yesterday-1)*100:null;
+  const retailBuy=val(f,'buy_I_Value','buyIValue'),retailSell=val(f,'sell_I_Value','sellIValue');
+  const legalBuy=val(f,'buy_N_Value','buyNValue'),legalSell=val(f,'sell_N_Value','sellNValue');
+  const bc=val(f,'buy_CountI','buyCountI'),sc=val(f,'sell_CountI','sellCountI');
+  const flowAvailable=!!f&&hasField(f,['buy_I_Value','buyIValue','buy_N_Value','buyNValue','buy_I_Volume','buyIVolume']);
+  const retailNet=retailBuy-retailSell,legalNet=legalBuy-legalSell;
+  const power=(bc>0&&sc>0&&retailSell>0)?(retailBuy/bc)/(retailSell/sc):null;
+  const priceLabel=money(last||close);
+  let verdict='اطلاعات تابلو دریافت شد؛ برای تصمیم ورود، نمودار و روند چندروزه هم لازم است.';
+  if(change!==null&&change>3)verdict='قیمت امروز رشد زیادی داشته؛ از تعقیب هیجانی سهم خودداری کن و منتظر پولبک/تثبیت بمان.';
+  else if(change!==null&&change< -2)verdict='فشار منفی قیمت دیده می‌شود؛ تا مشخص شدن حمایت و توقف فشار فروش، ورود پرریسک است.';
+  else if(change!==null)verdict='تغییر روزانه به‌تنهایی جهت قطعی نمی‌دهد؛ جریان پول و نمودار باید تأیید کنند.';
+  const metric=(label,v)=>'<div class="metric"><small>'+label+'</small><strong>'+v+'</strong></div>';
+  $('analysisStatus').innerHTML='<span class="green">نماد پیدا شد · داده تابلو دریافت شد</span><br>منبع: TSETMC · زمان دریافت: '+new Date().toLocaleString('fa-IR');
+  $('analysisResult').innerHTML='<div class="grid">'+metric('نماد',safeText(symbol))+metric('آخرین قیمت (ریال)',priceLabel)+metric('قیمت پایانی (ریال)',money(close))+metric('تغییر روزانه',change===null?'نامشخص':change.toFixed(2)+'٪')+metric('حجم معاملات',money(volume))+metric('ارزش معاملات (ریال)',money(value))+'</div>'+
+   '<div class="notice">'+(flowAvailable?('خالص خرید حقیقی: '+money(retailNet)+' ریال<br>خالص خرید حقوقی: '+money(legalNet)+' ریال<br>قدرت خریدار حقیقی: '+(power===null?'قابل محاسبه نیست':power.toFixed(2))):'داده جریان حقیقی/حقوقی برای این نماد در پاسخ سرویس موجود نبود؛ این بخش را حدس نمی‌زنم.')+'</div>'+
+   '<div class="notice"><b>جمع‌بندی اولیه:</b><br>'+verdict+'<br><br>این نسخه هنوز تاریخچه ۵ تا ۱۰ روزه، نمودار تکنیکال، حمایت/مقاومت و نقطه ورود/حدضرر را دریافت و محاسبه نمی‌کند؛ بنابراین سیگنال خرید یا فروش قطعی صادر نمی‌کند.</div>';
+ }catch(e){$('analysisStatus').innerHTML='<span class="red">تحلیل انجام نشد</span><br>'+safeText(e.message)+'<br>اگر خطای شبکه یا CORS باشد، باید دریافت داده از سرور واسط انجام شود.';}
+ finally{btn.disabled=false}
+};
+$('symbolInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('analyze').click()});
+
 $('scan').onclick=async()=>{const btn=$('scan');btn.disabled=true;$('status').textContent='در حال دریافت فهرست بازار و داده حقیقی/حقوقی…';$('results').textContent='';try{
  const qs='?market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9&showTraded=true&withBestLimits=false&hEven=0&RefID=0';
  const [mw,ct]=await Promise.all([get('/ClosingPrice/GetMarketWatch'+qs),get('/ClientType/GetClientTypeAll')]);
