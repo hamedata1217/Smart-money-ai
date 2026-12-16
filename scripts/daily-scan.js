@@ -68,7 +68,7 @@ async function main() {
   if (ageMinutes > 20 || ageMinutes < -5) throw new Error('Market feed is stale or clock is inconsistent: age ' + ageMinutes.toFixed(1) + ' minutes.');
 
   const ranked = [];
-  for ( (const raw of lines.slice(1)) ) {
+  for (const raw of lines.slice(1)) {
     const c = csvLine(raw);
     if (normalize(c[ix['نوع']]) !== 'سهم') continue;
     const symbol = normalize(c[ix['نماد']]);
