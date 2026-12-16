@@ -1,6 +1,6 @@
 {
   "status": "error",
-  "generatedAt": "2026-12-16T18:40:38.599Z",
+  "generatedAt": "2026-12-16T18:41:05.776Z",
   "tehranTime": "2026-12-16 22:10",
   "source": "BRSApi / TSETMC",
   "error": "BRSApi: BRS_API_KEY is not configured in GitHub repository secrets. || TSETMC: fetch failed",
