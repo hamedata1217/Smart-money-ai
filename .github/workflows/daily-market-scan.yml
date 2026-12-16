@@ -1,6 +1,11 @@
 name: Daily Smart Money Market Scan
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/daily-scan.js'
+      - '.github/workflows/daily-market-scan.yml'
   schedule:
     - cron: '30 4 * * *'
   workflow_dispatch:
