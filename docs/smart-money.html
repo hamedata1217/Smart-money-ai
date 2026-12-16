@@ -95,13 +95,49 @@ $('scan').onclick=async()=>{const btn=$('scan');btn.disabled=true;$('status').te
  const [mw,ct]=await Promise.all([get('/ClosingPrice/GetMarketWatch'+qs),get('/ClientType/GetClientTypeAll')]);
  const rows=arr(mw,'marketwatch'),flows=arr(ct,'clientTypeAllDto');if(!rows.length)throw Error('تابلو فهرست نمادها را برنگرداند');
  const fmap=new Map(flows.map(x=>[key(x),x]));
- const ranked=rows.map(x=>{const f=fmap.get(key(x))||{};const symbol=x.lVal18AFC||x.l18||x.symbol||x.instrumentName||'—';const last=val(x,'pDrCotVal','pl','last');const close=val(x,'pClosing','pc','close');const vol=val(x,'qTotTran5J','tvol','volume');const value=val(x,'qTotCap','tval','value');const bi=val(f,'buy_I_Value','buyIValue'),si=val(f,'sell_I_Value','sellIValue'),bn=val(f,'buy_N_Value','buyNValue'),sn=val(f,'sell_N_Value','sellNValue');const biv=val(f,'buy_I_Volume','buyIVolume'),siv=val(f,'sell_I_Volume','sellIVolume');const bc=val(f,'buy_CountI','buyCountI'),sc=val(f,'sell_CountI','sellCountI');const legalNet=bn-sn,retailNet=bi-si;const bp=bc>0?bi/bc:0,sp=sc>0?si/sc:0;const power=sp>0?bp/sp:0;const pct=close>0&&val(x,'priceYesterday','py')>0?(last/val(x,'priceYesterday','py')-1)*100:0;let score=0;if(legalNet>0)score+=3;if(retailNet>0)score+=2;if(power>=1.5)score+=2;else if(power>=1.15)score+=1;if(vol>0&&value>0)score+=1;if(pct>0&&pct<4.5)score+=1;return{symbol,last,vol,value,legalNet,retailNet,power,pct,score,hasFlow:!!f&&Object.keys(f).length>0,flow:x.flow};}).filter(x=>x.symbol!=='—'&&x.last>0&&x.vol>0&&x.hasFlow);
- if(!ranked.length)throw Error('داده حقیقی/حقوقی با فهرست قیمت‌ها تطبیق داده نشد؛ امکان رتبه‌بندی معتبر نیست.');
- ranked.sort((a,b)=>b.score-a.score||b.legalNet-a.legalNet);
- const legal=ranked.filter(x=>x.legalNet>0).length,retail=ranked.filter(x=>x.retailNet>0).length;
+ const ranked=rows.map(x=>{
+  const f=fmap.get(key(x)); if(!f)return null;
+  const symbol=x.lVal18AFC||x.l18||x.symbol||x.instrumentName||'—';
+  const last=val(x,'pDrCotVal','pl','last'),close=val(x,'pClosing','pc','close');
+  const volume=val(x,'qTotTran5J','tvol','volume'),value=val(x,'qTotCap','tval','value');
+  const buyIV=val(f,'buy_I_Volume','buyIVolume','n_buy_volume');
+  const sellIV=val(f,'sell_I_Volume','sellIVolume','n_sell_volume');
+  const buyNV=val(f,'buy_N_Volume','buyNVolume','l_buy_volume');
+  const sellNV=val(f,'sell_N_Volume','sellNVolume','l_sell_volume');
+  const buyers=val(f,'buy_CountI','buyCountI','n_buy_count');
+  const sellers=val(f,'sell_CountI','sellCountI','n_sell_count');
+  const retailNetVol=buyIV-sellIV,legalNetVol=buyNV-sellNV;
+  // GetClientTypeAll commonly supplies volumes/counts, not value fields.
+  // Estimate cash flow using last traded price and label it explicitly.
+  const retailBuyMoney=buyIV*last,retailSellMoney=sellIV*last;
+  const legalBuyMoney=buyNV*last,legalSellMoney=sellNV*last;
+  const retailNet=retailNetVol*last,legalNet=legalNetVol*last;
+  const avgBuy=buyers>0?buyIV/buyers:0,avgSell=sellers>0?sellIV/sellers:0;
+  const power=avgSell>0?avgBuy/avgSell:0;
+  const pct=val(x,'priceYesterday','py')>0?(last/val(x,'priceYesterday','py')-1)*100:0;
+  const baseVol=val(x,'baseVol','baseVolume');
+  const volumeRatio=baseVol>0?volume/baseVol:0;
+  let score=0;
+  if(retailNetVol>0)score+=2;
+  if(legalNetVol>0)score+=1;
+  if(power>=1.5)score+=2;else if(power>=1.15)score+=1;
+  if(volumeRatio>=1.5)score+=2;else if(volumeRatio>=1)score+=1;
+  if(pct>0&&pct<4.5)score+=1;
+  return {symbol,last,close,volume,value,buyIV,sellIV,buyNV,sellNV,retailNet,legalNet,retailNetVol,legalNetVol,power,pct,volumeRatio,score};
+ }).filter(x=>x.symbol!=='—'&&x.last>0&&x.volume>0);
+ if(!ranked.length)throw Error('اطلاعات قیمت و حجم نمادها از TSETMC دریافت نشد.');
+ ranked.sort((a,b)=>b.score-a.score||b.retailNet-a.retailNet);
+ const legal=ranked.filter(x=>x.legalNetVol>0).length,retail=ranked.filter(x=>x.retailNetVol>0).length;
  $('n').textContent=ranked.length.toLocaleString('fa-IR');$('legal').textContent=legal.toLocaleString('fa-IR');$('retail').textContent=retail.toLocaleString('fa-IR');$('time').textContent=new Date().toLocaleTimeString('fa-IR');
- $('status').innerHTML='<span class="green">دریافت موفق داده از TSETMC</span><br>فهرست بازار و داده حقیقی/حقوقی دریافت و با هم تطبیق داده شدند. تعداد رکوردهای دارای جریان پول: '+ranked.length.toLocaleString('fa-IR');
- const top=ranked.filter(x=>x.score>=5).slice(0,20);if(!top.length){$('results').textContent='در داده دریافت‌شده نمادی با امتیاز کافی برای بررسی اولیه پیدا نشد؛ فعلاً ورود را به زور پیشنهاد نمی‌کنم.'}else{$('results').className='tablewrap';$('results').innerHTML='<table><thead><tr><th>رتبه</th><th>نماد</th><th>آخرین قیمت</th><th>خالص خرید حقوقی</th><th>خالص خرید حقیقی</th><th>قدرت حقیقی</th><th>تغییر٪</th><th>امتیاز</th><th>ارزیابی</th></tr></thead><tbody>'+top.map((x,i)=>'<tr><td>'+(i+1).toLocaleString('fa-IR')+'</td><td><b>'+x.symbol+'</b></td><td>'+money(x.last)+'</td><td class="'+(x.legalNet>0?'green':'red')+'">'+money(x.legalNet)+'</td><td class="'+(x.retailNet>0?'green':'red')+'">'+money(x.retailNet)+'</td><td>'+x.power.toFixed(2)+'</td><td>'+x.pct.toFixed(2)+'٪</td><td>'+x.score+'/9</td><td class="green">قابل بررسی</td></tr>').join('')+'</tbody></table><div class="notice">این فهرست «خرید قطعی» نیست. قبل از ورود، نمادهایی که صف خرید یا نزدیک سقف روزانه‌اند را تعقیب نکن؛ برای هر گزینه باید نمودار، حمایت/مقاومت و نقدشوندگی هم بررسی شود.</div>'}
+ $('status').innerHTML='<span class="green">داده تابلو و حقیقی/حقوقی دریافت شد</span><br>نمادهای قیمت‌دار: '+ranked.length.toLocaleString('fa-IR')+' · جریان پول برآوردی از حجم خرید/فروش × آخرین قیمت محاسبه شده است.';
+ const top=ranked.filter(x=>x.score>=4).slice(0,10);
+ if(!top.length){$('results').textContent='امروز نمادی که معیارهای اولیه را هم‌زمان داشته باشد پیدا نشد؛ فعلاً گزینه‌ای پیشنهاد نمی‌شود.'}
+ else{
+  $('results').className='tablewrap';
+  $('results').innerHTML='<table><thead><tr><th>رتبه</th><th>نماد</th><th>قیمت</th><th>حجم امروز</th><th>خالص پول حقیقی*</th><th>خالص پول حقوقی*</th><th>قدرت خریدار</th><th>حجم/مبنا</th><th>تغییر٪</th><th>امتیاز</th></tr></thead><tbody>'+
+  top.map((x,i)=>'<tr><td>'+(i+1).toLocaleString('fa-IR')+'</td><td><b>'+safeText(x.symbol)+'</b></td><td>'+money(x.last)+'</td><td>'+money(x.volume)+'</td><td class="'+(x.retailNetVol>0?'green':'red')+'">'+money(x.retailNet)+'</td><td class="'+(x.legalNetVol>0?'green':'red')+'">'+money(x.legalNet)+'</td><td>'+x.power.toFixed(2)+'</td><td>'+(x.volumeRatio?x.volumeRatio.toFixed(2)+'x':'—')+'</td><td>'+x.pct.toFixed(2)+'٪</td><td>'+x.score+'/8</td></tr>').join('')+
+  '</tbody></table><div class="notice\">* خالص پول حقیقی/حقوقی در این جدول تخمینی است: خالص حجم خرید و فروش × آخرین قیمت؛ مبلغ دقیق ریالی به قیمت میانگین معاملات نیاز دارد. این ۱۰ نماد فقط گزینه بررسی‌اند، نه دستور خرید. قبل از خرید باید صف، نقدشوندگی و نمودار بررسی شود.</div>';
+ }
  }catch(e){$('status').innerHTML='<span class="red">دریافت یا تطبیق داده ناموفق بود</span><br>'+String(e.message)+'<br>از نمایش رتبه‌بندی ساختگی خودداری شد. اگر خطای دسترسی/CORS بود، باید دریافت داده از مسیر سروری انجام شود.';$('results').textContent='بدون داده معتبر، نمادی برای ورود معرفی نمی‌شود.'}
  finally{btn.disabled=false}
 };
