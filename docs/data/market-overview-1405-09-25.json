@@ -1,0 +1,136 @@
+{
+  "date": "۱۴۰۵/۰۹/۲۵",
+  "marketStatus": "بسته",
+  "updatedAt": "۱۲:۳۴ تهران",
+  "source": "چشم بورس؛ داده معاملات TSETMC",
+  "indices": {
+    "overall": 10378546,
+    "overallPct": 1.83,
+    "equalWeight": 3239564,
+    "equalWeightPct": 2,
+    "farabourse": 96389,
+    "faraboursePct": 1.66
+  },
+  "market": {
+    "valueHemat": 50.4,
+    "valueVs30Day": 1.29,
+    "avg30DayHemat": 38.9,
+    "retailNetInflowHemat": 5.3,
+    "positive": 655,
+    "negative": 92,
+    "unchanged": 7,
+    "buyQueues": 480,
+    "sellQueues": 24,
+    "buyQueueValueHemat": 16.9,
+    "sellQueueValueHemat": 0.91
+  },
+  "topRetailInflows": [
+    {
+      "symbol": "خساپا",
+      "netInflowBillionToman": 1300,
+      "changePct": 2.94,
+      "volumeBillion": 18.9
+    },
+    {
+      "symbol": "تاپیکو",
+      "netInflowBillionToman": 739,
+      "changePct": 2.96,
+      "volumeBillion": 0.2674
+    },
+    {
+      "symbol": "میدکو",
+      "netInflowBillionToman": 555,
+      "changePct": 2.97,
+      "volumeBillion": 1.9
+    },
+    {
+      "symbol": "پارسان",
+      "netInflowBillionToman": 485,
+      "changePct": 2.99,
+      "volumeBillion": 0.214
+    },
+    {
+      "symbol": "شسپا",
+      "netInflowBillionToman": 413,
+      "changePct": -2.83,
+      "volumeBillion": 0.335
+    }
+  ],
+  "topRetailOutflows": [
+    {
+      "symbol": "کگل",
+      "netOutflowBillionToman": 621
+    },
+    {
+      "symbol": "وبملت",
+      "netOutflowBillionToman": 437
+    },
+    {
+      "symbol": "شپنا",
+      "netOutflowBillionToman": 280
+    },
+    {
+      "symbol": "فارس",
+      "netOutflowBillionToman": 198
+    },
+    {
+      "symbol": "حکشتی",
+      "netOutflowBillionToman": 119
+    }
+  ],
+  "sectorFlows": [
+    {
+      "name": "خودرو و ساخت قطعات",
+      "changePct": 2.58,
+      "netInflowHemat": 1.4
+    },
+    {
+      "name": "محصولات شیمیایی",
+      "changePct": 1.92,
+      "netInflowHemat": 1.3
+    },
+    {
+      "name": "فلزات اساسی",
+      "changePct": 2.03,
+      "netInflowHemat": 0.926
+    },
+    {
+      "name": "فرآورده‌های نفتی",
+      "changePct": 0.04,
+      "netInflowHemat": 0.347
+    },
+    {
+      "name": "بانک‌ها",
+      "changePct": 1.03,
+      "netOutflowHemat": 0.252
+    }
+  ],
+  "indexLeaders": [
+    {
+      "symbol": "فملی",
+      "changePct": 2.35,
+      "indexImpact": 32638
+    },
+    {
+      "symbol": "فارس",
+      "changePct": 1.28,
+      "indexImpact": 9444
+    },
+    {
+      "symbol": "تابان",
+      "changePct": 2.62,
+      "indexImpact": 7933
+    },
+    {
+      "symbol": "وغدیر",
+      "changePct": 2.83,
+      "indexImpact": 6750
+    },
+    {
+      "symbol": "پارسان",
+      "changePct": 2.99,
+      "indexImpact": 6300
+    }
+  ],
+  "note": "پول حقیقی در سطح بازار مثبت است. ارقام جریان پول نمادها از منبع بازار استخراج شده‌اند؛ این فهرست سیگنال خرید قطعی نیست. شسپا با وجود ورود پول حقیقی افت قیمت داشته و نیازمند احتیاط است. حجم معاملات به‌صورت سهم ثبت شده و در این snapshot بعضی مقادیر با مقیاس میلیارد سهم نمایش داده می‌شود."
+}
