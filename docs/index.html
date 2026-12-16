@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><meta name="description" content="دستیار هوشمند پایش بورس ایران">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>SMART MONEY AI | دستیار بورس ایران</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#302718;--gold:#d8ad55;--muted:#a9a39a;--green:#42c58a;--red:#ef7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#302411 0,transparent 55%),var(--bg);color:#f5f1e8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
+main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}.brand{font-weight:900;letter-spacing:1px;color:var(--gold);font-size:19px}.sub{color:var(--muted);font-size:12px;margin-top:5px}.pill{border:1px solid #6b542b;color:var(--gold);border-radius:20px;padding:7px 10px;font-size:11px}
+h1{font-size:23px;margin:12px 0 5px}.intro{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 18px}
+.notice{background:#211b10;border:1px solid #604b26;border-radius:14px;padding:13px;color:#e8d3a5;font-size:12px;line-height:1.9;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:linear-gradient(145deg,#191919,#111);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}.metric{font-size:11px;color:var(--muted)}.value{font-size:18px;font-weight:800;margin-top:7px;color:var(--gold)}
+h2{font-size:15px;margin:0 0 12px;color:#f0d49b}.section{margin-top:16px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}input,select{width:100%;background:#090909;border:1px solid #3b3326;border-radius:10px;padding:12px;color:#fff;font-size:15px;outline:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:11px;padding:13px 15px;background:var(--gold);color:#17120a;font-weight:800;font-size:14px;width:100%;margin-top:13px}
+button.secondary{background:#24211b;color:#e7c77f;border:1px solid #5b4929}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:10px 5px;border-bottom:1px solid #302b22}th{color:var(--muted);font-weight:500}.empty{text-align:center;color:var(--muted);padding:20px 4px;line-height:1.9}
+.tag{font-size:11px;color:var(--muted)}.foot{color:#8e887e;text-align:center;font-size:11px;line-height:1.9;margin-top:24px}
+@media(min-width:600px){body{padding:28px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><main>
+<header class="top"><div><div class="brand">◆ SMART MONEY AI</div><div class="sub">دستیار هوشمند بورس ایران</div></div><div class="pill">نسخه آزمایشی</div></header>
+<h1>رصد پول هوشمند</h1><p class="intro">پایش نمادها، حجم معاملات و قدرت خریدار و فروشنده؛ با تمرکز بر تصمیم‌گیری محتاطانه.</p>
+<div class="notice">⚠️ اتصال زنده به تابلو بورس هنوز فعال نیست. این نسخه هیچ قیمت یا سیگنال ساختگی نمایش نمی‌دهد. تا زمان اتصال منبع داده معتبر، فقط اطلاعاتی که خودت وارد می‌کنی بررسی می‌شود.</div>
+<div class="grid">
+<div class="card"><div class="metric">وضعیت داده بازار</div><div class="value">متصل نیست</div></div>
+<div class="card"><div class="metric">نمادهای ثبت‌شده</div><div class="value" id="count">۰</div></div>
+<div class="card"><div class="metric">سیگنال خرید معتبر</div><div class="value">—</div></div>
+<div class="card"><div class="metric">آخرین بررسی</div><div class="value" id="last">—</div></div>
+</div>
+<section class="card section"><h2>افزودن اطلاعات نماد</h2>
+<label for="symbol">نماد</label><input id="symbol" placeholder="مثلاً خودرو" maxlength="20">
+<div class="row"><div><label for="price">قیمت فعلی (ریال)</label><input id="price" type="number" min="0" placeholder="قیمت تابلو"></div><div><label for="volume">حجم امروز</label><input id="volume" type="number" min="0" placeholder="حجم معاملات"></div></div>
+<div class="row"><div><label for="buy">قدرت خرید (سرانه خریدار)</label><input id="buy" type="number" min="0" step="any" placeholder="عدد تابلو"></div><div><label for="sell">قدرت فروش (سرانه فروشنده)</label><input id="sell" type="number" min="0" step="any" placeholder="عدد تابلو"></div></div>
+<div class="row"><div><label for="money">ورود پول حقیقی (ریال)</label><input id="money" type="number" step="any" placeholder="مثبت یا منفی"></div><div><label for="avg">میانگین حجم ۳۰ روز</label><input id="avg" type="number" min="0" placeholder="در صورت دسترسی"></div></div>
+<button id="add">ذخیره و بررسی داده واردشده</button><button class="secondary" id="clear">پاک کردن فهرست این دستگاه</button>
+</section>
+<section class="card section"><h2>فهرست نمادهای بررسی‌شده</h2><div id="list" class="empty">هنوز داده‌ای ثبت نشده است.<br>اطلاعات تابلو را وارد کن تا شاخص‌های اولیه محاسبه شوند.</div></section>
+<div class="foot">تحلیل اولیه بر پایه داده‌های دستی است و توصیه قطعی خرید یا فروش نیست.<br>برای سیگنال زنده، منبع رسمی/معتبر داده بورس و به‌روزرسانی خودکار لازم است.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let items=[];try{items=JSON.parse(localStorage.getItem('smai-items')||'[]')}catch(e){}
+const fmt=n=>Number(n).toLocaleString('fa-IR');function render(){$('count').textContent=fmt(items.length);$('last').textContent=items.length?new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'—';if(!items.length){$('list').className='empty';$('list').textContent='هنوز داده‌ای ثبت نشده است. اطلاعات تابلو را وارد کن تا شاخص‌های اولیه محاسبه شوند.';return}
+$('list').className='';$('list').innerHTML='<table><thead><tr><th>نماد</th><th>قیمت</th><th>قدرت خریدار/فروشنده</th><th>ورود پول</th><th>ارزیابی</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+esc(x.symbol)+'</td><td>'+fmt(x.price)+'</td><td>'+fmt(x.ratio)+'</td><td>'+fmt(x.money)+'</td><td>'+esc(x.signal)+'</td></tr>').join('')+'</tbody></table>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('add').onclick=()=>{let symbol=$('symbol').value.trim(),price=+$('price').value,volume=+$('volume').value,buy=+$('buy').value,sell=+$('sell').value,money=+$('money').value,avg=+$('avg').value;if(!symbol||!price||!volume||!buy||!sell){alert('نماد، قیمت، حجم، قدرت خرید و قدرت فروش را وارد کن.');return}let ratio=buy/sell,score=0;if(ratio>1.5)score++;if(money>0)score++;if(avg>0&&volume/avg>1.5)score++;let signal=score===3?'ورود قابل بررسی':score===2?'فقط زیر نظر':'داده کافی نیست';items.unshift({symbol,price,volume,ratio,money,signal});items=items.slice(0,30);localStorage.setItem('smai-items',JSON.stringify(items));['symbol','price','volume','buy','sell','money','avg'].forEach(id=>$(id).value='');render()};
+$('clear').onclick=()=>{if(confirm('فهرست ذخیره‌شده روی این دستگاه پاک شود؟')){items=[];localStorage.removeItem('smai-items');render()}};render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
