@@ -161,7 +161,7 @@ async function loadDailyReport(){
   if($('dailyTime')) $('dailyTime').textContent=when.slice(11,16)||'—';
   if(!d.candidates.length){box.textContent='در غربال امروز نمادی با امتیاز کافی پیدا نشد؛ فعلاً گزینه‌ای برای ورود معرفی نمی‌شود.';return;}
   box.className='tablewrap';
-  box.innerHTML='<table><thead><tr><th>رتبه</th><th>نماد</th><th>قیمت</th><th>خالص حقیقی</th><th>خالص حقوقی</th><th>قدرت حقیقی</th><th>تغییر٪</th><th>امتیاز</th></tr></thead><tbody>'+
+  box.innerHTML='<table><thead><tr><th>رتبه</th><th>نماد</th><th>قیمت</th><th>ارزش معاملات</th><th>خالص حقیقی</th><th>خالص حقوقی</th><th>قدرت حقیقی</th><th>حجم/میانگین</th><th>تغییر٪</th><th>امتیاز</th></tr></thead><tbody>'+
    d.candidates.map((x,i)=>'<tr><td>'+fmt(i+1)+'</td><td><b>'+x.symbol+'</b></td><td>'+fmt(x.last)+'</td><td class="'+(x.retailNet>0?'green':'red')+'">'+fmt(x.retailNet)+'</td><td class="'+(x.legalNet>0?'green':'red')+'">'+fmt(x.legalNet)+'</td><td>'+Number(x.power||0).toFixed(2)+'</td><td>'+Number(x.changePct||0).toFixed(2)+'٪</td><td>'+fmt(x.score)+'/9</td></tr>').join('')+
    '</tbody></table><div class="notice">این‌ها گزینه‌های غربال‌شده‌اند، نه دستور خرید. پیش از ورود، نمودار، صف، نقدشوندگی، حمایت و مقاومت بررسی شود.</div>';
  }catch(e){$('dailyState').innerHTML='<span class="red">گزارش سروری در دسترس نیست</span> · '+safeText(e.message);const freshness=$('marketFreshness');if(freshness)freshness.textContent='اطلاعات زنده فعلاً در دسترس نیست؛ هیچ گزارش قبلی نمایش داده نمی‌شود.';['dailyMatched','dailyRetail','dailyLegal','dailyTime'].forEach(id=>{if($(id))$(id).textContent='—'});box.textContent='به محض موفقیت اجرای خودکار سرور، گزارش اینجا نمایش داده می‌شود. برای بررسی فوری از دکمه «بررسی همه نمادها از TSETMC» استفاده کن.';}
