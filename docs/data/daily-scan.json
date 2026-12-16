@@ -1,9 +1,9 @@
 {
   "status": "error",
-  "generatedAt": "2026-12-16T18:11:35.183Z",
-  "tehranTime": "2026-12-16 21:40",
-  "source": "TSETMC public API",
-  "error": "TSETMC connection failed after 4 attempts: UND_ERR_CONNECT_TIMEOUT",
+  "generatedAt": "2026-12-16T18:40:38.599Z",
+  "tehranTime": "2026-12-16 22:10",
+  "source": "BRSApi / TSETMC",
+  "error": "BRSApi: BRS_API_KEY is not configured in GitHub repository secrets. || TSETMC: fetch failed",
   "marketRows": 0,
   "clientRows": 0,
   "matchedRows": 0,
