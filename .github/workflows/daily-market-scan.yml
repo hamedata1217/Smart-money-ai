@@ -7,7 +7,8 @@ on:
       - 'scripts/daily-scan.js'
       - '.github/workflows/daily-market-scan.yml'
   schedule:
-    - cron: '30 4 * * *'
+    - cron: '0 4 * * 0-4'
+    - cron: '0 5 * * 0-4'
   workflow_dispatch:
 
 permissions:
@@ -20,15 +21,17 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Run TSETMC market scan
         run: node scripts/daily-scan.js
-      - name: Publish daily report to Pages data
+      - name: Publish report status
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/daily-scan.json
-          git diff --cached --quiet || git commit -m "Publish daily smart money scan"
+          git diff --cached --quiet || git commit -m "Publish daily smart money scan status"
           git push
