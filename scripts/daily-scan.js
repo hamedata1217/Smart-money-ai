@@ -85,7 +85,9 @@ async function main() {
     const buyQueue = normalize(c[ix['صف']]) === 'صف خرید';
     const sellQueue = normalize(c[ix['صف']]) === 'صف فروش';
     const lastTrade = c[ix['زمان آخرین معامله']] || '';
-    if (!symbol || last <= 0 || volume <= 0 || value <= 0) continue;
+    const tradeDate = String(c[ix['زمان آخرین معامله']] || '').slice(0, 10);
+    const feedDate = String(meta.fetched_at_tehran || tehranNow()).slice(0, 10);
+    if (!symbol || last <= 0 || volume <= 0 || value <= 0 || tradeDate !== feedDate) continue;
 
     let score = 0;
     if (retailNet > 0) score += 2;
@@ -114,7 +116,7 @@ async function main() {
     sourceAgeMinutes: Number(Math.max(0, ageMinutes).toFixed(1)),
     flowUnit: 'rial',
     flowMethod: 'source-provided net real investor cash flow; legal net = legal buy value − legal sell value',
-    marketRows: lines.length - 1, clientRows: ranked.length, matchedRows: ranked.length,
+    marketRows: lines.length - 1, clientRows: ranked.length, matchedRows: ranked.length, scoringMax: 8,
     retailNetPositive: ranked.filter(x => x.retailNet > 0).length,
     legalNetPositive: ranked.filter(x => x.legalNet > 0).length,
     candidates
