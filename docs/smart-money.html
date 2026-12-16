@@ -26,36 +26,63 @@ function safeText(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','
 $('analyze').onclick=async()=>{
  const btn=$('analyze'), wanted=normSymbol($('symbolInput').value);
  if(!wanted){$('analysisStatus').textContent='ابتدا نام نماد را وارد کن.';return}
- btn.disabled=true;$('analysisStatus').textContent='در حال دریافت اطلاعات تابلو و جریان حقیقی/حقوقی…';$('analysisResult').innerHTML='';
+ btn.disabled=true;$('analysisStatus').textContent='در حال جست‌وجوی نماد در کل فهرست TSETMC و دریافت سابقه…';$('analysisResult').innerHTML='';
  try{
-  const qs='?market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9&showTraded=true&withBestLimits=false&hEven=0&RefID=0';
-  const [mw,ct]=await Promise.all([get('/ClosingPrice/GetMarketWatch'+qs),get('/ClientType/GetClientTypeAll')]);
-  const rows=arr(mw,'marketwatch'),flows=arr(ct,'clientTypeAllDto');
-  const row=rows.find(x=>[x.lVal18AFC,x.l18,x.symbol,x.instrumentName,x.lVal30].some(v=>normSymbol(v)===wanted));
-  if(!row)throw Error('این نماد در فهرست دریافتی پیدا نشد. املای نماد را بررسی کن یا بازار هنوز باز نشده است.');
-  const f=flows.find(x=>key(x)===key(row));
-  const symbol=row.lVal18AFC||row.l18||row.symbol||row.instrumentName||wanted;
-  const last=val(row,'pDrCotVal','pl','last'),close=val(row,'pClosing','pc','close'),yesterday=val(row,'priceYesterday','py');
-  const volume=val(row,'qTotTran5J','tvol','volume'),value=val(row,'qTotCap','tval','value');
-  if(!last&&!close)throw Error('نماد پیدا شد اما قیمت معتبر از تابلو دریافت نشد.');
+  const search=await get('/Instrument/GetInstrumentSearch/'+encodeURIComponent($('symbolInput').value.trim()));
+  const matches=arr(search,'instrumentSearch');
+  const exact=matches.filter(x=>normSymbol(x.lVal18AFC)===wanted);
+  const choices=exact.length?exact:matches.filter(x=>normSymbol(x.lVal30).includes(wanted)||normSymbol(x.lVal18AFC).includes(wanted));
+  if(!choices.length)throw Error('نماد در فهرست TSETMC پیدا نشد؛ نام کوتاه نماد را دقیق وارد کن.');
+  const instrument=choices[0], ins=String(instrument.insCode||'');
+  if(!/^\d+$/.test(ins))throw Error('شناسه معتبر برای این نماد از سرویس دریافت نشد.');
+  const [quoteRes,histRes,flowRes]=await Promise.all([
+   get('/ClosingPrice/GetClosingPriceInfo/'+ins),
+   get('/ClosingPrice/GetClosingPriceDailyList/'+ins+'/10'),
+   get('/ClientType/GetClientType/'+ins+'/1/0').catch(()=>null)
+  ]);
+  const quote=quoteRes.closingPriceInfo||quoteRes;
+  const history=arr(histRes,'closingPriceDaily').filter(x=>val(x,'pClosing','pc','close')>0);
+  const flow=flowRes?.clientType||flowRes?.clientTypeDto||null;
+  const last=val(quote,'pDrCotVal','pl','last')||val(history[0],'pDrCotVal','pl','last');
+  const close=val(quote,'pClosing','pc','close')||val(history[0],'pClosing','pc','close');
+  const yesterday=val(quote,'priceYesterday','py')||val(history[0],'priceYesterday','py');
+  const volume=val(quote,'qTotTran5J','tvol','volume')||val(history[0],'qTotTran5J','tvol','volume');
+  const value=val(quote,'qTotCap','tval','value')||val(history[0],'qTotCap','tval','value');
+  if(!last&&!close&&!history.length)throw Error('نماد شناسایی شد اما سرویس قیمت و سابقه‌ای برای آن برنگرداند.');
   const change=yesterday>0?(last/yesterday-1)*100:null;
-  const retailBuy=val(f,'buy_I_Value','buyIValue'),retailSell=val(f,'sell_I_Value','sellIValue');
-  const legalBuy=val(f,'buy_N_Value','buyNValue'),legalSell=val(f,'sell_N_Value','sellNValue');
-  const bc=val(f,'buy_CountI','buyCountI'),sc=val(f,'sell_CountI','sellCountI');
-  const flowAvailable=!!f&&hasField(f,['buy_I_Value','buyIValue','buy_N_Value','buyNValue','buy_I_Volume','buyIVolume']);
+  const retailBuy=val(flow,'buy_I_Value','buyIValue'),retailSell=val(flow,'sell_I_Value','sellIValue');
+  const legalBuy=val(flow,'buy_N_Value','buyNValue'),legalSell=val(flow,'sell_N_Value','sellNValue');
+  const bc=val(flow,'buy_CountI','buyCountI'),sc=val(flow,'sell_CountI','sellCountI');
+  const flowAvailable=!!flow&&(hasField(flow,['buy_I_Value','buyIValue','buy_N_Value','buyNValue'])||hasField(flow,['buy_I_Volume','buyIVolume']));
   const retailNet=retailBuy-retailSell,legalNet=legalBuy-legalSell;
   const power=(bc>0&&sc>0&&retailSell>0)?(retailBuy/bc)/(retailSell/sc):null;
-  const priceLabel=money(last||close);
-  let verdict='اطلاعات تابلو دریافت شد؛ برای تصمیم ورود، نمودار و روند چندروزه هم لازم است.';
-  if(change!==null&&change>3)verdict='قیمت امروز رشد زیادی داشته؛ از تعقیب هیجانی سهم خودداری کن و منتظر پولبک/تثبیت بمان.';
-  else if(change!==null&&change< -2)verdict='فشار منفی قیمت دیده می‌شود؛ تا مشخص شدن حمایت و توقف فشار فروش، ورود پرریسک است.';
-  else if(change!==null)verdict='تغییر روزانه به‌تنهایی جهت قطعی نمی‌دهد؛ جریان پول و نمودار باید تأیید کنند.';
+  const closes=history.map(x=>val(x,'pClosing','pc','close')).filter(x=>x>0);
+  const highs=history.map(x=>val(x,'priceMax','pMax','high')).filter(x=>x>0);
+  const lows=history.map(x=>val(x,'priceMin','pMin','low')).filter(x=>x>0);
+  const avg=closes.length?closes.reduce((a,b)=>a+b,0)/closes.length:0;
+  const high=highs.length?Math.max(...highs):0,low=lows.length?Math.min(...lows):0;
+  const old=closes.length>1?closes[closes.length-1]:0;
+  const trendPct=old>0&&close>0?(close/old-1)*100:null;
+  let verdict='داده کافی برای صدور نظر قطعی وجود ندارد؛ وضعیت را زیر نظر بگیر.';
+  if(change!==null&&change>3)verdict='رشد روزانه قابل توجه است؛ از تعقیب قیمت خودداری کن و منتظر اصلاح یا تثبیت بمان.';
+  else if(change!==null&&change< -2)verdict='فشار منفی روزانه دیده می‌شود؛ تا روشن شدن حمایت و کاهش فشار فروش، ورود پرریسک است.';
+  else if(closes.length>=5&&close>avg)verdict='قیمت پایانی بالاتر از میانگین ساده سابقه دریافت‌شده است؛ نشانه مثبت کوتاه‌مدت، اما به‌تنهایی کافی برای خرید نیست.';
+  else if(closes.length>=5&&close<avg)verdict='قیمت پایانی پایین‌تر از میانگین ساده سابقه دریافت‌شده است؛ احتیاط تا بازپس‌گیری میانگین.';
   const metric=(label,v)=>'<div class="metric"><small>'+label+'</small><strong>'+v+'</strong></div>';
-  $('analysisStatus').innerHTML='<span class="green">نماد پیدا شد · داده تابلو دریافت شد</span><br>منبع: TSETMC · زمان دریافت: '+new Date().toLocaleString('fa-IR');
-  $('analysisResult').innerHTML='<div class="grid">'+metric('نماد',safeText(symbol))+metric('آخرین قیمت (ریال)',priceLabel)+metric('قیمت پایانی (ریال)',money(close))+metric('تغییر روزانه',change===null?'نامشخص':change.toFixed(2)+'٪')+metric('حجم معاملات',money(volume))+metric('ارزش معاملات (ریال)',money(value))+'</div>'+
-   '<div class="notice">'+(flowAvailable?('خالص خرید حقیقی: '+money(retailNet)+' ریال<br>خالص خرید حقوقی: '+money(legalNet)+' ریال<br>قدرت خریدار حقیقی: '+(power===null?'قابل محاسبه نیست':power.toFixed(2))):'داده جریان حقیقی/حقوقی برای این نماد در پاسخ سرویس موجود نبود؛ این بخش را حدس نمی‌زنم.')+'</div>'+
-   '<div class="notice"><b>جمع‌بندی اولیه:</b><br>'+verdict+'<br><br>این نسخه هنوز تاریخچه ۵ تا ۱۰ روزه، نمودار تکنیکال، حمایت/مقاومت و نقطه ورود/حدضرر را دریافت و محاسبه نمی‌کند؛ بنابراین سیگنال خرید یا فروش قطعی صادر نمی‌کند.</div>';
- }catch(e){$('analysisStatus').innerHTML='<span class="red">تحلیل انجام نشد</span><br>'+safeText(e.message)+'<br>اگر خطای شبکه یا CORS باشد، باید دریافت داده از سرور واسط انجام شود.';}
+  $('analysisStatus').innerHTML='<span class="green">نماد شناسایی شد · '+safeText(instrument.flowTitle||'بازار بورس/فرابورس')+'</span><br>نام شرکت: '+safeText(instrument.lVal30||instrument.lVal18AFC)+'<br>دریافت: '+new Date().toLocaleString('fa-IR');
+  $('analysisResult').innerHTML='<div class="grid">'+
+   metric('نماد',safeText(instrument.lVal18AFC||wanted))+metric('آخرین قیمت (ریال)',last?money(last):'ناموجود')+
+   metric('قیمت پایانی (ریال)',close?money(close):'ناموجود')+metric('تغییر روزانه',change===null?'نامشخص':change.toFixed(2)+'٪')+
+   metric('حجم معاملات',volume?money(volume):'ناموجود')+metric('ارزش معاملات (ریال)',value?money(value):'ناموجود')+
+   metric('تعداد روزهای سابقه',closes.length.toLocaleString('fa-IR'))+metric('میانگین قیمت سابقه',avg?money(avg):'ناموجود')+
+   metric('بالاترین قیمت سابقه',high?money(high):'ناموجود')+metric('پایین‌ترین قیمت سابقه',low?money(low):'ناموجود')+
+   '</div>'+
+   '<div class="notice">'+(flowAvailable?('خالص خرید حقیقی: '+money(retailNet)+' ریال<br>خالص خرید حقوقی: '+money(legalNet)+' ریال<br>قدرت خریدار حقیقی: '+(power===null?'قابل محاسبه نیست':power.toFixed(2))):'جریان حقیقی/حقوقی برای این نماد از سرویس دریافت نشد؛ این مورد را حدس نمی‌زنم.')+'</div>'+
+   '<div class="notice"><b>جمع‌بندی خودکار:</b><br>'+verdict+
+   (trendPct===null?'':'<br>تغییر قیمت در بازه سابقه دریافتی: '+trendPct.toFixed(2)+'٪')+
+   '<br>محدوده بالای سابقه اخیر: '+(high?money(high):'نامشخص')+' ریال · محدوده پایین سابقه اخیر: '+(low?money(low):'نامشخص')+' ریال'+
+   '<br><br>توجه: این تحلیل غربال اولیه بر اساس داده‌های عمومی TSETMC است. تاریخچه ممکن است کمتر از ۱۰ جلسه باشد؛ میانگین و سقف/کف این بازه حمایت و مقاومت قطعی نیستند. برای نقطه ورود و حدضرر دقیق باید داده نموداری معتبر و وضعیت صف/سفارش‌ها هم تأیید شود.</div>';
+ }catch(e){$('analysisStatus').innerHTML='<span class="red">دریافت تحلیل ناموفق بود</span><br>'+safeText(e.message)+'<br>ممکن است TSETMC از شبکه فعلی پاسخ ندهد یا اطلاعات نماد در دسترس نباشد.';}
  finally{btn.disabled=false}
 };
 $('symbolInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('analyze').click()});
