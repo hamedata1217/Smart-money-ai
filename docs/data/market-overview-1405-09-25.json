@@ -1,161 +1,88 @@
 {
   "date": "۱۴۰۵/۰۹/۲۵",
-  "updatedAt": "پس از پایان معاملات · ۱۸:۰۷ تهران",
-  "status": "closed",
-  "market": {
-    "index": 10378528,
-    "indexChangePct": 1.83,
-    "equalWeight": 3239561,
-    "equalWeightChangePct": 2,
-    "retailNetInflowHemat": 5.3,
-    "turnoverHemat": 50.5,
-    "positive": 945,
-    "negative": 138,
-    "unchanged": 39,
-    "traded": 1122,
-    "buyQueues": 486
+  "timestamp": "۱۲:۳۴ تهران",
+  "status": "پایان معاملات",
+  "source": "چشم بورس، گزارش روز ۲۵ آذر",
+  "index": {
+    "all": 10378546,
+    "allPct": 1.83,
+    "equal": 3239564,
+    "equalPct": 2,
+    "farabourse": 96389,
+    "faraboursePct": 1.66
   },
-  "inflows": [
-    {
-      "symbol": "خساپا",
-      "price": 911,
-      "changePct": 2.94,
-      "netRetailInflowBillionToman": 1290,
-      "buyerPower": 2.07,
-      "turnoverHemat": 1.722
-    },
-    {
-      "symbol": "تاپیکو",
-      "price": 56980,
-      "changePct": 2.98,
-      "netRetailInflowBillionToman": 739,
-      "buyerPower": 1.23,
-      "turnoverHemat": 1.523
-    },
-    {
-      "symbol": "میدکو",
-      "price": 9020,
-      "changePct": 2.85,
-      "netRetailInflowBillionToman": 555.1,
-      "buyerPower": 0.55,
-      "turnoverHemat": 1.743
-    },
-    {
-      "symbol": "پارسان",
-      "price": 51950,
-      "changePct": 2.99,
-      "netRetailInflowBillionToman": 484.7,
-      "buyerPower": 2.09,
-      "turnoverHemat": 1.113
-    },
-    {
-      "symbol": "ومعادن",
-      "price": 5200,
-      "changePct": 2.97,
-      "netRetailInflowBillionToman": 241,
-      "buyerPower": 3.44,
-      "turnoverHemat": 0.498
-    },
+  "market": {
+    "valueHemat": 50.4,
+    "avg30Hemat": 38.9,
+    "turnoverVsAverage": 1.29,
+    "retailNetHemat": 5.3,
+    "positive": 655,
+    "negative": 92,
+    "unchanged": 7,
+    "buyQueues": 480,
+    "sellQueues": 24
+  },
+  "indexImpact": [
     {
       "symbol": "فملی",
-      "price": 28520,
-      "changePct": 1.75,
-      "netRetailInflowBillionToman": 211,
-      "buyerPower": null,
-      "turnoverHemat": null
-    },
-    {
-      "symbol": "تاصیکو",
-      "price": 39540,
-      "changePct": 3,
-      "netRetailInflowBillionToman": 192.6,
-      "buyerPower": null,
-      "turnoverHemat": null
-    },
-    {
-      "symbol": "وبصادر",
-      "price": 1406,
-      "changePct": 2.93,
-      "netRetailInflowBillionToman": 185.3,
-      "buyerPower": null,
-      "turnoverHemat": null
-    },
-    {
-      "symbol": "شبریز",
-      "price": 72410,
-      "changePct": 2.99,
-      "netRetailInflowBillionToman": 127,
-      "buyerPower": null,
-      "turnoverHemat": null
-    },
-    {
-      "symbol": "نوری",
-      "price": 57630,
-      "changePct": 2.98,
-      "netRetailInflowBillionToman": 110.7,
-      "buyerPower": null,
-      "turnoverHemat": null
-    }
-  ],
-  "outflows": [
-    {
-      "symbol": "کگل",
-      "netRetailOutflowBillionToman": 621
-    },
-    {
-      "symbol": "وبملت",
-      "netRetailOutflowBillionToman": 437
-    },
-    {
-      "symbol": "شپنا",
-      "netRetailOutflowBillionToman": 280
+      "points": 32638,
+      "pct": 2.35
     },
     {
       "symbol": "فارس",
-      "netRetailOutflowBillionToman": 198
+      "points": 9444,
+      "pct": 1.28
     },
     {
-      "symbol": "حکشتی",
-      "netRetailOutflowBillionToman": 119
-    }
-  ],
-  "watchlist": [
+      "symbol": "تابان",
+      "points": 7933,
+      "pct": 2.62
+    },
     {
-      "symbol": "خساپا",
-      "reason": "بیشترین ورود پول حقیقی و قدرت خریدار ۲٫۰۷؛ نیازمند بررسی عرضه و صف در روز بعد."
+      "symbol": "وغدیر",
+      "points": 6750,
+      "pct": 2.83
     },
     {
       "symbol": "پارسان",
-      "reason": "ورود پول قوی و قدرت خریدار ۲٫۰۹؛ رشد نزدیک سقف روزانه، تعقیب قیمت مناسب نیست."
-    },
-    {
-      "symbol": "ومعادن",
-      "reason": "قدرت خریدار ۳٫۴۴ و ورود پول مثبت؛ ارزش معاملات و تداوم ورود فردا باید تأیید شود."
-    },
-    {
-      "symbol": "تاپیکو",
-      "reason": "ورود پول قابل توجه و قدرت خریدار ۱٫۲۳؛ نیازمند تأیید تداوم تقاضا."
+      "points": 6300,
+      "pct": 2.99
     }
   ],
-  "avoidChase": [
+  "sectors": [
     {
-      "symbol": "میدکو",
-      "reason": "با وجود ورود پول بالا، قدرت خریدار حقیقی ۰٫۵۵ است؛ ورود پول به‌تنهایی نشانه تقاضای قوی نیست."
+      "name": "خودرو و قطعات",
+      "pct": 2.58,
+      "flowHemat": 1.4
     },
     {
-      "symbol": "شسپا",
-      "reason": "با وجود ورود پول، قیمت روز منفی و قدرت خریدار پایین است؛ هشدار واگرایی جریان پول و قیمت."
+      "name": "محصولات شیمیایی",
+      "pct": 1.92,
+      "flowHemat": 1.3
     },
     {
-      "symbol": "نیرونو",
-      "reason": "رشد بسیار تند روزانه و نوسان بالا؛ مناسب تعقیب قیمت نیست."
+      "name": "فلزات اساسی",
+      "pct": 2.03,
+      "flowHemat": 0.926
+    },
+    {
+      "name": "فرآورده‌های نفتی",
+      "pct": 0.04,
+      "flowHemat": 0.347
+    },
+    {
+      "name": "بانک‌ها",
+      "pct": 1.03,
+      "flowHemat": -0.252
     }
   ],
-  "sources": [
+  "warnings": [
+    "این آمار عکس بازار در ساعت ۱۲:۳۴ است؛ داده زنده لحظه‌ای نیست.",
+    "گزارش منابع عمومی درباره خالص پول حقیقی پس از پایان بازار اختلاف دارد؛ بنابراین رقم ورود پول به‌عنوان قطعی یا مبنای سیگنال فردا استفاده نشود.",
+    "فملی، فارس و تابان بیشترین اثر مثبت بر شاخص را داشته‌اند؛ این به‌معنی بیشترین ورود پول حقیقی به آن‌ها نیست."
+  ],
+  "sourceUrls": [
     "https://bourseeye.com/stocks",
-    "https://bourseeye.com/stocks/filters/retail-flow",
-    "https://ravindex.com/rankings/top-real-inflow",
-    "https://tindex.app/stocks/"
-  ],
-  "note": "اعداد بازار بین منابع عمومی ممکن است به‌دلیل ساعت به‌روزرسانی و پوشش نمادها کمی اختلاف داشته باشند. ورود پول حقیقی، خالص خرید حقیقی است و لزوماً به معنی خرید حقوقی نیست. فهرست بالا غربال اولیه است، نه توصیه قطعی خرید. در روز رشد قوی و صف‌های خرید، قیمت‌های نزدیک سقف روزانه را تعقیب نکن."
+    "https://tindex.app/stocks/?dir=desc&page=25&sort=last_price"
+  ]
 }
