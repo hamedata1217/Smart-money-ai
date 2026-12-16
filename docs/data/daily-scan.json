@@ -1,9 +1,9 @@
 {
   "status": "error",
-  "generatedAt": "2026-12-16T17:28:43.979Z",
-  "tehranTime": "2026-12-16 20:58",
+  "generatedAt": "2026-12-16T17:36:57.609Z",
+  "tehranTime": "2026-12-16 21:06",
   "source": "TSETMC public API",
-  "error": "fetch failed",
+  "error": "TSETMC unreachable after 3 attempts: UND_ERR_CONNECT_TIMEOUT",
   "marketRows": 0,
   "matchedRows": 0,
   "legalNetPositive": 0,
