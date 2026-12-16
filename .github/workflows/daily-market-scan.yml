@@ -36,7 +36,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/daily-scan.json
           git diff --cached --quiet || git commit -m "Publish latest TSETMC smart money scan"
-          git push
+          for attempt in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            echo "Publish attempt $attempt failed; retrying after fetching latest main."
+            sleep $((attempt * 3))
+          done
+          echo "Unable to publish scan report after retries."
+          exit 1
       - name: Mark missing market data as failure
         if: steps.scan.outcome == 'failure'
         run: exit 1
