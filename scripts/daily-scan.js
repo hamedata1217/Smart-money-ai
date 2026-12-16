@@ -2,11 +2,21 @@ const fs = require('fs');
 
 const base = 'https://cdn.tsetmc.com/api';
 const qs = '?market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9&showTraded=true&withBestLimits=false&hEven=0&RefID=0';
-const headers = {'User-Agent':'Mozilla/5.0 (compatible; SmartMoneyAI/1.0)','Accept':'application/json'};
+const headers = {'User-Agent':'Mozilla/5.0 (compatible; SmartMoneyAI/1.0)','Accept':'application/json','Referer':'https://www.tsetmc.com/'};
 async function get(path) {
-  const r = await fetch(base + path, {headers});
-  if (!r.ok) throw new Error('TSETMC HTTP ' + r.status + ' for ' + path);
-  return r.json();
+  let lastError;
+  for (let attempt=1; attempt<=3; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 25000);
+    try {
+      const r = await fetch(base + path, {headers,signal:controller.signal});
+      if (!r.ok) throw new Error('TSETMC HTTP ' + r.status + ' for ' + path);
+      return await r.json();
+    } catch(e) { lastError=e; console.error('TSETMC request attempt',attempt,'failed:',e.message); }
+    finally { clearTimeout(timer); }
+    await new Promise(resolve=>setTimeout(resolve,1500*attempt));
+  }
+  throw new Error('TSETMC unreachable after 3 attempts: '+String(lastError?.cause?.code||lastError?.message||lastError));
 }
 const arr=(o,k)=>Array.isArray(o?.[k])?o[k]:(o?.[k]&&typeof o[k]==='object'?[o[k]]:[]);
 const key=o=>String(o.insCode??o.inscode??o.ins_code??'');
