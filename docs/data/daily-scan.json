@@ -1,10 +1,10 @@
 {
   "status": "ok",
-  "generatedAt": "2026-12-21T16:50:31Z",
-  "tehranTime": "2026-12-21T20:20:31+03:30",
+  "generatedAt": "2026-12-21T19:24:51Z",
+  "tehranTime": "2026-12-21T22:54:51+03:30",
   "source": "TSETMC · public live mirror (CSV + investor-flow fields)",
   "sourceUrl": "https://github.com/alitamizi/tse-data",
-  "sourceAgeMinutes": 1.8,
+  "sourceAgeMinutes": 4.7,
   "flowUnit": "rial",
   "flowMethod": "source-provided net real investor cash flow; legal net = legal buy value − legal sell value",
   "marketRows": 4553,
