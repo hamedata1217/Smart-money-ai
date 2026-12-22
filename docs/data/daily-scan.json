@@ -1,9 +1,9 @@
 {
   "status": "error",
-  "generatedAt": "2026-12-22T14:59:12.392Z",
-  "tehranTime": "2026-12-22 18:29",
+  "generatedAt": "2026-12-22T17:16:02.135Z",
+  "tehranTime": "2026-12-22 20:46",
   "source": "TSETMC public live mirror",
-  "error": "Market feed is stale or clock is inconsistent: age 678.9 minutes.",
+  "error": "Market feed is stale or clock is inconsistent: age 815.7 minutes.",
   "marketRows": 0,
   "clientRows": 0,
   "matchedRows": 0,
