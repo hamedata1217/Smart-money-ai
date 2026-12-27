@@ -1,18 +1,18 @@
 {
   "status": "ok",
-  "generatedAt": "2026-12-27T11:40:05Z",
-  "tehranTime": "2026-12-27T15:10:05+03:30",
+  "generatedAt": "2026-12-27T14:25:33Z",
+  "tehranTime": "2026-12-27T17:55:33+03:30",
   "source": "TSETMC · public live mirror (CSV + investor-flow fields)",
   "sourceUrl": "https://github.com/alitamizi/tse-data",
-  "sourceAgeMinutes": 4.9,
+  "sourceAgeMinutes": 8.3,
   "flowUnit": "rial",
   "flowMethod": "source-provided net real investor cash flow; legal net = legal buy value − legal sell value",
   "marketRows": 4663,
   "clientRows": 1202,
   "matchedRows": 1202,
   "scoringMax": 8,
-  "retailNetPositive": 401,
-  "legalNetPositive": 345,
+  "retailNetPositive": 402,
+  "legalNetPositive": 346,
   "candidates": [
     {
       "symbol": "زمگسا",
